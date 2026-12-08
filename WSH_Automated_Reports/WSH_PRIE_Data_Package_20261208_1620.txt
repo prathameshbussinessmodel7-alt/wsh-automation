@@ -1,0 +1,70 @@
+=== WSH PRIE DATA PACKAGE [Multi-Dimensional Audit] - 2026-12-08 16:18:18 ===
+
+
+==================================================
+WSH PRIE: SENSIBULL OPTION-CHAIN (MULTI-DIMENSIONAL AUDIT)
+==================================================
+
+
+--- PRIE INDEX TARGET: NIFTY ---
+
+[STATUS -> PUB: PUBLISHED | EXT: SUCCESS | VAL: INVALID | Reason: Zero valid strike rows found; extracted UI controls or empty grid]
+[DEBUG FALLBACK TEXT]: Open Interest Charts of NIFTY, BANKNIFTY, NSE - Sensibull | If you're seeing this message, that means  | JavaScript has been disabled on your browser |  , please  | enable JS |  to make this app work. | Home | Analyse | Positions | Watchlist | Login with your broker for real-time prices and trading. | Login | OI Change | Open Interest | Multistrike OI | Option OI vs Time | Fut OI vs Time | RELIANCE |   | 1327.10  | 0.00% | Info | INDIAVIX | 14.4 | -0.5 | PCR | 0.5 | Total Call OI | 7.06Cr | Total Put OI | 4Cr | PCR | 0.57 | RELIANCE | 1327.1 | 1230 | 1250 | 1270 | 1290 | 1310 | 1330 | 1350 | 1370 | 1390 | 1410 | 1430 | 0 | 20L | 40L | 60L | 80L | 1Cr | 1.2Cr | 1.4Cr | 1.6Cr | RELIANCE 1327.1 | Put OI | Increase | Decrease | Call OI | Increase | Decrease | Show OI change | New | Replay Change | Date | 8 Dec 2026 | 9:15 AM | 7:30 PM | Last 5 mins | Last 10 mins | Last 15 mins | Last 30 mins | Last 1 Hr | Last 2 Hrs | Last 3 Hrs | Full Day | Expiries Included | 29 Dec (21 days) | 25 Jan (
+
+
+--- PRIE INDEX TARGET: BANKNIFTY ---
+
+[STATUS -> PUB: PUBLISHED | EXT: SUCCESS | VAL: INVALID | Reason: Zero valid strike rows found; extracted UI controls or empty grid]
+[DEBUG FALLBACK TEXT]: Open Interest Charts of NIFTY, BANKNIFTY, NSE - Sensibull | If you're seeing this message, that means  | JavaScript has been disabled on your browser |  , please  | enable JS |  to make this app work. | Home | Analyse | Positions | Watchlist | Login with your broker for real-time prices and trading. | Login | OI Change | Open Interest | Multistrike OI | Option OI vs Time | Fut OI vs Time | RELIANCE |   | 1327.10  | 0.00% | Info | INDIAVIX | 14.4 | -0.5 | PCR | 0.5 | Total Call OI | 7.06Cr | Total Put OI | 4Cr | PCR | 0.57 | RELIANCE | 1327.1 | 1230 | 1250 | 1270 | 1290 | 1310 | 1330 | 1350 | 1370 | 1390 | 1410 | 1430 | 0 | 20L | 40L | 60L | 80L | 1Cr | 1.2Cr | 1.4Cr | 1.6Cr | RELIANCE 1327.1 | Put OI | Increase | Decrease | Call OI | Increase | Decrease | Show OI change | New | Replay Change | Date | 8 Dec 2026 | 9:15 AM | 7:30 PM | Last 5 mins | Last 10 mins | Last 15 mins | Last 30 mins | Last 1 Hr | Last 2 Hrs | Last 3 Hrs | Full Day | Expiries Included | 29 Dec (21 days) | 25 Jan (
+
+
+--- PRIE INDEX TARGET: FINNIFTY ---
+
+[STATUS -> PUB: PUBLISHED | EXT: SUCCESS | VAL: INVALID | Reason: Zero valid strike rows found; extracted UI controls or empty grid]
+[DEBUG FALLBACK TEXT]: Open Interest Charts of NIFTY, BANKNIFTY, NSE - Sensibull | If you're seeing this message, that means  | JavaScript has been disabled on your browser |  , please  | enable JS |  to make this app work. | Home | Analyse | Positions | Watchlist | Login with your broker for real-time prices and trading. | Login | OI Change | Open Interest | Multistrike OI | Option OI vs Time | Fut OI vs Time | RELIANCE |   | 1327.10  | 0.00% | Info | INDIAVIX | 14.4 | -0.5 | PCR | 0.5 | Total Call OI | 7.06Cr | Total Put OI | 4Cr | PCR | 0.57 | RELIANCE | 1327.1 | 1230 | 1250 | 1270 | 1290 | 1310 | 1330 | 1350 | 1370 | 1390 | 1410 | 1430 | 0 | 20L | 40L | 60L | 80L | 1Cr | 1.2Cr | 1.4Cr | 1.6Cr | RELIANCE 1327.1 | Put OI | Increase | Decrease | Call OI | Increase | Decrease | Show OI change | New | Replay Change | Date | 8 Dec 2026 | 9:15 AM | 7:30 PM | Last 5 mins | Last 10 mins | Last 15 mins | Last 30 mins | Last 1 Hr | Last 2 Hrs | Last 3 Hrs | Full Day | Expiries Included | 29 Dec (21 days) | 25 Jan (
+
+
+--- PRIE INDEX TARGET: SENSEX ---
+
+[STATUS -> PUB: PUBLISHED | EXT: SUCCESS | VAL: INVALID | Reason: Zero valid strike rows found; extracted UI controls or empty grid]
+[DEBUG FALLBACK TEXT]: Open Interest Charts of NIFTY, BANKNIFTY, NSE - Sensibull | If you're seeing this message, that means  | JavaScript has been disabled on your browser |  , please  | enable JS |  to make this app work. | Home | Analyse | Positions | Watchlist | Login with your broker for real-time prices and trading. | Login | OI Change | Open Interest | Multistrike OI | Option OI vs Time | Fut OI vs Time | RELIANCE |   | 1327.10  | 0.00% | Info | INDIAVIX | 14.4 | -0.5 | PCR | 0.5 | Total Call OI | 7.06Cr | Total Put OI | 4Cr | PCR | 0.57 | RELIANCE | 1327.1 | 1230 | 1250 | 1270 | 1290 | 1310 | 1330 | 1350 | 1370 | 1390 | 1410 | 1430 | 0 | 20L | 40L | 60L | 80L | 1Cr | 1.2Cr | 1.4Cr | 1.6Cr | RELIANCE 1327.1 | Put OI | Increase | Decrease | Call OI | Increase | Decrease | Show OI change | New | Replay Change | Date | 8 Dec 2026 | 9:15 AM | 7:30 PM | Last 5 mins | Last 10 mins | Last 15 mins | Last 30 mins | Last 1 Hr | Last 2 Hrs | Last 3 Hrs | Full Day | Expiries Included | 29 Dec (21 days) | 25 Jan (
+
+
+==================================================
+WSH PRIE: FII/DII PARTICIPANT POSITIONING (TAB FINGERPRINTING)
+==================================================
+
+
+--- PRIE FII/DII TAB TARGET: Summary ---
+
+[STATUS -> PUB: PUBLISHED | EXT: SUCCESS | VAL: VALID]
+
+[Table #1 for Summary]
+Segment | Bearish | Bullish | Net OI | Change
+
+[Table #2 for Summary]
+Index Futures | Medium Bearish |  | -86,488 | 2,330
+Index Options | Indecisive | -2.88L | 7,129
+
+[Table #3 for Summary]
+Index Futures | Mild Bearish |  | -3,418 | -1,578
+Index Options | Indecisive | -54,837 | -1.14L
+
+[Table #4 for Summary]
+Index Futures |  | Medium Bullish | 69,214 | -613
+Index Options |  | Medium Bullish | 3.88L | 1.13L
+
+
+--- PRIE FII/DII TAB TARGET: Futures and Options ---
+
+[STATUS -> PUB: PUBLISHED | EXT: SUCCESS | VAL: QUARANTINED | Reason: Cross-tab fingerprint match: Identical table leaked across tabs.]
+
+
+--- PRIE FII/DII TAB TARGET: Cash Market ---
+
+[STATUS -> PUB: PUBLISHED | EXT: SUCCESS | VAL: QUARANTINED | Reason: Cross-tab fingerprint match: Identical table leaked across tabs.]
+
+
+--- PRIE FII/DII TAB TARGET: FII History ---
+
+[STATUS -> PUB: PUBLISHED | EXT: SUCCESS | VAL: QUARANTINED | Reason: Cross-tab fingerprint match: Identical table leaked across tabs.]
