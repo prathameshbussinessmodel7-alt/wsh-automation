@@ -1,0 +1,213 @@
+{
+    "execution_timestamp": "2026-12-18T19:33:16.289669",
+    "datasets": {
+        "option_chain_nifty": {
+            "source": "Sensibull",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "SUCCESS",
+            "validation_status": "INVALID",
+            "expected_fields": [
+                "strike",
+                "call_oi",
+                "put_oi",
+                "call_change_oi",
+                "put_change_oi"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "Zero valid strike rows found; extracted UI controls or empty grid"
+            ]
+        },
+        "option_chain_banknifty": {
+            "source": "Sensibull",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "SUCCESS",
+            "validation_status": "INVALID",
+            "expected_fields": [
+                "strike",
+                "call_oi",
+                "put_oi",
+                "call_change_oi",
+                "put_change_oi"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "Zero valid strike rows found; extracted UI controls or empty grid"
+            ]
+        },
+        "option_chain_finnifty": {
+            "source": "Sensibull",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "SUCCESS",
+            "validation_status": "INVALID",
+            "expected_fields": [
+                "strike",
+                "call_oi",
+                "put_oi",
+                "call_change_oi",
+                "put_change_oi"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "Zero valid strike rows found; extracted UI controls or empty grid"
+            ]
+        },
+        "option_chain_sensex": {
+            "source": "Sensibull",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "SUCCESS",
+            "validation_status": "INVALID",
+            "expected_fields": [
+                "strike",
+                "call_oi",
+                "put_oi",
+                "call_change_oi",
+                "put_change_oi"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "Zero valid strike rows found; extracted UI controls or empty grid"
+            ]
+        },
+        "fii_dii_summary": {
+            "source": "Sensibull",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "SUCCESS",
+            "validation_status": "VALID",
+            "expected_fields": [
+                "participant",
+                "net_flow",
+                "date"
+            ],
+            "records_extracted": 7,
+            "failure_reasons": []
+        },
+        "fii_dii_futures_and_options": {
+            "source": "Sensibull",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "SUCCESS",
+            "validation_status": "QUARANTINED",
+            "expected_fields": [
+                "participant",
+                "net_flow",
+                "date"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "Cross-tab fingerprint match: Identical table leaked across tabs."
+            ]
+        },
+        "fii_dii_cash_market": {
+            "source": "Sensibull",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "SUCCESS",
+            "validation_status": "QUARANTINED",
+            "expected_fields": [
+                "participant",
+                "net_flow",
+                "date"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "Cross-tab fingerprint match: Identical table leaked across tabs."
+            ]
+        },
+        "fii_dii_fii_history": {
+            "source": "Sensibull",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "SUCCESS",
+            "validation_status": "QUARANTINED",
+            "expected_fields": [
+                "participant",
+                "net_flow",
+                "date"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "Cross-tab fingerprint match: Identical table leaked across tabs."
+            ]
+        },
+        "ccil_money_market": {
+            "source": "CCIL",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "FAILED",
+            "validation_status": "INVALID",
+            "expected_fields": [
+                "instrument",
+                "rate"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "Message: \nStacktrace:\n#0 0x55d95ecbaeca <unknown>\n#1 0x55d95e4c0275 <unknown>\n#2 0x55d95e502891 <unknown>\n#3 0x55d95e502a91 <unknown>\n#4 0x55d95e53fbc4 <unknown>\n#5 0x55d95e53e233 <unknown>\n#6 0x55d95e53da49 <unknown>\n#7 0x55d95e4f9617 <unknown>\n#8 0x55d95e4f892f <unknown>\n#9 0x55d95e4f9401 <unknown>\n#10 0x55d95ec7528c <unknown>\n#11 0x55d95ec7d40b <unknown>\n#12 0x55d95ec665e5 <unknown>\n#13 0x55d95ec7e03e <unknown>\n#14 0x55d95ec4e389 <unknown>\n#15 0x55d95eca55a8 <unknown>\n#16 0x55d95eca5749 <unknown>\n#17 0x55d95ecb9562 <unknown>\n#18 0x7fa0b52abf2b <unknown>\n#19 0x7fa0b533f65c <unknown>\n"
+            ]
+        },
+        "ccil_gsec": {
+            "source": "CCIL",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "FAILED",
+            "validation_status": "INVALID",
+            "expected_fields": [
+                "instrument",
+                "rate"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "Message: \nStacktrace:\n#0 0x55d95ecbaeca <unknown>\n#1 0x55d95e4c0275 <unknown>\n#2 0x55d95e502891 <unknown>\n#3 0x55d95e502a91 <unknown>\n#4 0x55d95e53fbc4 <unknown>\n#5 0x55d95e53e233 <unknown>\n#6 0x55d95e53da49 <unknown>\n#7 0x55d95e4f9617 <unknown>\n#8 0x55d95e4f892f <unknown>\n#9 0x55d95e4f9401 <unknown>\n#10 0x55d95ec7528c <unknown>\n#11 0x55d95ec7d40b <unknown>\n#12 0x55d95ec665e5 <unknown>\n#13 0x55d95ec7e03e <unknown>\n#14 0x55d95ec4e389 <unknown>\n#15 0x55d95eca55a8 <unknown>\n#16 0x55d95eca5749 <unknown>\n#17 0x55d95ecb9562 <unknown>\n#18 0x7fa0b52abf2b <unknown>\n#19 0x7fa0b533f65c <unknown>\n"
+            ]
+        },
+        "ccil_forex": {
+            "source": "CCIL",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "FAILED",
+            "validation_status": "INVALID",
+            "expected_fields": [
+                "instrument",
+                "rate"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "Message: \nStacktrace:\n#0 0x55d95ecbaeca <unknown>\n#1 0x55d95e4c0275 <unknown>\n#2 0x55d95e502891 <unknown>\n#3 0x55d95e502a91 <unknown>\n#4 0x55d95e53fbc4 <unknown>\n#5 0x55d95e53e233 <unknown>\n#6 0x55d95e53da49 <unknown>\n#7 0x55d95e4f9617 <unknown>\n#8 0x55d95e4f892f <unknown>\n#9 0x55d95e4f9401 <unknown>\n#10 0x55d95ec7528c <unknown>\n#11 0x55d95ec7d40b <unknown>\n#12 0x55d95ec665e5 <unknown>\n#13 0x55d95ec7e03e <unknown>\n#14 0x55d95ec4e389 <unknown>\n#15 0x55d95eca55a8 <unknown>\n#16 0x55d95eca5749 <unknown>\n#17 0x55d95ecb9562 <unknown>\n#18 0x7fa0b52abf2b <unknown>\n#19 0x7fa0b533f65c <unknown>\n"
+            ]
+        },
+        "ccil_derivatives": {
+            "source": "CCIL",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "FAILED",
+            "validation_status": "INVALID",
+            "expected_fields": [
+                "instrument",
+                "rate"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "Message: \nStacktrace:\n#0 0x55d95ecbaeca <unknown>\n#1 0x55d95e4c0275 <unknown>\n#2 0x55d95e502891 <unknown>\n#3 0x55d95e502a91 <unknown>\n#4 0x55d95e53fbc4 <unknown>\n#5 0x55d95e53e233 <unknown>\n#6 0x55d95e53da49 <unknown>\n#7 0x55d95e4f9617 <unknown>\n#8 0x55d95e4f892f <unknown>\n#9 0x55d95e4f9401 <unknown>\n#10 0x55d95ec7528c <unknown>\n#11 0x55d95ec7d40b <unknown>\n#12 0x55d95ec665e5 <unknown>\n#13 0x55d95ec7e03e <unknown>\n#14 0x55d95ec4e389 <unknown>\n#15 0x55d95eca55a8 <unknown>\n#16 0x55d95eca5749 <unknown>\n#17 0x55d95ecb9562 <unknown>\n#18 0x7fa0b52abf2b <unknown>\n#19 0x7fa0b533f65c <unknown>\n"
+            ]
+        },
+        "gsse_sovereign_bonds": {
+            "source": "TradingEconomics",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "FAILED",
+            "validation_status": "INVALID",
+            "expected_fields": [
+                "indicator"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "No tables found"
+            ]
+        },
+        "gsse_macro_calendar": {
+            "source": "TradingEconomics",
+            "publication_status": "PUBLISHED",
+            "extraction_status": "FAILED",
+            "validation_status": "INVALID",
+            "expected_fields": [
+                "indicator"
+            ],
+            "records_extracted": 0,
+            "failure_reasons": [
+                "No tables found"
+            ]
+        }
+    }
+}
