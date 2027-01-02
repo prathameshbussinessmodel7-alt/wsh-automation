@@ -20,7 +20,7 @@ jobs:
       - name: Checkout R&D branch
         uses: actions/checkout@v4
         with:
-          ref: wsh-collector-rnd
+          ref: wsh-r7532-integrity-integration
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -44,9 +44,21 @@ jobs:
         if: always()
         run: python wsh_r7_5_2.py WSH_FII_CCIL_RND --output WSH_FII_CCIL_RND/WSH_R7_5_2_LIVE_AUDIT.json
 
+      - name: Audit CCIL network-response evidence (diagnostic only)
+        if: always()
+        run: python wsh_r7_5_3.py WSH_FII_CCIL_RND --output WSH_FII_CCIL_RND/WSH_R7_5_3_NETWORK_AUDIT.json
+
       - name: Run R7.5.2 regression tests
         if: always()
         run: python -m unittest -v test_wsh_r7_5_2.py
+
+      - name: Run R7.5.3 network diagnostics tests
+        if: always()
+        run: python -m unittest -v test_wsh_r7_5_3.py
+
+      - name: Run R7.5.3.2 integrity tests (offline fixtures)
+        if: always()
+        run: python -m unittest -v test_wsh_r7_5_3_integrity.py
 
       - name: Upload isolated evidence and validation
         if: always()
