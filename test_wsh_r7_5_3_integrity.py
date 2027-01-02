@@ -1,0 +1,128 @@
+"""Focused tests for R7.5.3.2 independent response-body integrity audit."""
+import hashlib
+import json
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+import wsh_r7_5_3 as audit_module
+
+
+def write_meta(folder, name, captured_at, body_name, body, status="CAPTURED", full_hash=None, full_len=None, saved_len=None):
+    digest = full_hash if full_hash is not None else hashlib.sha256(body).hexdigest()
+    payload = {
+        "captured_at": captured_at,
+        "table_diagnostic": {"network_response_diagnostics": {"request_count": 1, "requests": [{
+            "url": "https://www.ccilindia.com/?p_p_resource_id=gsecTable", "http_status": 200,
+            "body_capture_status": status, "body_sha256": digest,
+            "body_length_bytes": full_len if full_len is not None else len(body),
+            "body_saved_length_bytes": saved_len if saved_len is not None else len(body),
+            "body_saved_path": "/runner/evidence/" + body_name,
+        }]}}
+    }
+    (folder / name).write_text(json.dumps(payload), encoding="utf-8")
+
+
+class IntegrityAuditTests(unittest.TestCase):
+    def test_complete_body_hash_recomputed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); body = b"ccil-response"
+            (root / "gsec.response.raw").write_bytes(body)
+            write_meta(root, "ccil_gsec_1.meta.json", "2026-11-11T10:00:00+00:00", "gsec.response.raw", body)
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]["requests"][0]
+            self.assertEqual(result["body_integrity_status"], "PASS")
+
+    def test_tampered_body_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); body = b"original"
+            (root / "gsec.response.raw").write_bytes(b"tampered")
+            write_meta(root, "ccil_gsec_1.meta.json", "2026-11-11T10:00:00+00:00", "gsec.response.raw", body)
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]["requests"][0]
+            self.assertEqual(result["body_integrity_status"], "FAIL")
+
+    def test_truncated_body_is_prefix_verified_not_full_hash_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); prefix = b"prefix"
+            (root / "gsec.response.raw").write_bytes(prefix)
+            write_meta(root, "ccil_gsec_1.meta.json", "2026-11-11T10:00:00+00:00", "gsec.response.raw", prefix,
+                       status="TRUNCATED_5_MIB", full_hash="f" * 64, full_len=999, saved_len=len(prefix))
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]["requests"][0]
+            self.assertEqual(result["body_integrity_status"], "TRUNCATED_PREFIX_LENGTH_MATCH")
+            self.assertFalse(result["prefix_hash_independently_verifiable"])
+            self.assertFalse(result["full_body_hash_independently_verifiable"])
+
+    def test_latest_timestamp_selected_not_file_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            older = {"captured_at": "2026-11-10T10:00:00+00:00", "table_diagnostic": {}}
+            newer = {"captured_at": "2026-11-11T10:00:00+00:00", "table_diagnostic": {}}
+            (root / "ccil_gsec_z.meta.json").write_text(json.dumps(newer), encoding="utf-8")
+            (root / "ccil_gsec_a.meta.json").write_text(json.dumps(older), encoding="utf-8")
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]
+            self.assertEqual(result["metadata_file"], "ccil_gsec_z.meta.json")
+
+    def test_duplicate_latest_timestamp_is_ambiguous(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("ccil_gsec_a.meta.json", "ccil_gsec_b.meta.json"):
+                (root / name).write_text(json.dumps({"captured_at": "2026-11-11T10:00:00+00:00"}), encoding="utf-8")
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]
+            self.assertEqual(result["status"], "AMBIGUOUS_LATEST_TIMESTAMP")
+
+    def test_zip_body_resolved_by_unique_basename(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); body = b"zip-body"
+            meta = {"captured_at": "2026-11-11T10:00:00+00:00", "table_diagnostic": {"network_response_diagnostics": {"requests": [{
+                "body_capture_status": "CAPTURED", "body_sha256": hashlib.sha256(body).hexdigest(),
+                "body_length_bytes": len(body), "body_saved_length_bytes": len(body),
+                "body_saved_path": "C:/runner/evidence/gsec.response.raw"}]}}}
+            archive = root / "evidence.zip"
+            with zipfile.ZipFile(archive, "w") as z:
+                z.writestr("evidence/ccil_gsec_1.meta.json", json.dumps(meta))
+                z.writestr("evidence/gsec.response.raw", body)
+            result = audit_module.audit(archive)["results"]["CCIL_GSEC"]["requests"][0]
+            self.assertEqual(result["body_integrity_status"], "PASS")
+
+
+    def test_truncated_body_without_saved_length_is_present_not_verified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); prefix = b"prefix"
+            (root / "gsec.response.raw").write_bytes(prefix)
+            write_meta(root, "ccil_gsec_1.meta.json", "2026-11-11T10:00:00+00:00", "gsec.response.raw", prefix,
+                       status="TRUNCATED_5_MIB", full_hash="f" * 64, full_len=999, saved_len=len(prefix))
+            meta_path = root / "ccil_gsec_1.meta.json"
+            payload = json.loads(meta_path.read_text(encoding="utf-8"))
+            del payload["table_diagnostic"]["network_response_diagnostics"]["requests"][0]["body_saved_length_bytes"]
+            meta_path.write_text(json.dumps(payload), encoding="utf-8")
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]["requests"][0]
+            self.assertEqual(result["body_integrity_status"], "TRUNCATED_PREFIX_PRESENT")
+            self.assertFalse(result["full_body_hash_independently_verifiable"])
+            self.assertFalse(result["prefix_hash_independently_verifiable"])
+
+    def test_zip_archive_is_closed_after_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); body = b"zip-body"
+            meta = {"captured_at": "2026-11-11T10:00:00+00:00", "table_diagnostic": {"network_response_diagnostics": {"requests": [{
+                "body_capture_status": "CAPTURED", "body_sha256": hashlib.sha256(body).hexdigest(),
+                "body_length_bytes": len(body), "body_saved_length_bytes": len(body),
+                "body_saved_path": "C:/runner/evidence/gsec.response.raw"}]}}}
+            archive_path = root / "evidence.zip"
+            with zipfile.ZipFile(archive_path, "w") as z:
+                z.writestr("evidence/ccil_gsec_1.meta.json", json.dumps(meta))
+                z.writestr("evidence/gsec.response.raw", body)
+            original = audit_module.zipfile.ZipFile
+            opened = []
+            class TrackingZipFile(original):
+                def __init__(self, *args, **kwargs):
+                    super().__init__(*args, **kwargs); opened.append(self)
+            audit_module.zipfile.ZipFile = TrackingZipFile
+            try:
+                result = audit_module.audit(archive_path)
+            finally:
+                audit_module.zipfile.ZipFile = original
+            self.assertEqual(result["results"]["CCIL_GSEC"]["requests"][0]["body_integrity_status"], "PASS")
+            self.assertEqual(len(opened), 1)
+            self.assertIsNone(opened[0].fp)
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
