@@ -50,28 +50,29 @@ def _read_metadata(source):
             if not isinstance(saved_path, str) or not saved_path.strip():
                 return "MISSING_PATH", None
             candidate = Path(saved_path)
-            choices = []
-            if candidate.is_absolute():
-                choices.append(candidate)
-            else:
-                choices.append(root / candidate)
-            # Collector paths can be absolute on the runner; package-relative
-            # basename resolution is allowed only when exactly one match exists.
+            # Resolve an exact path first. Basename fallback is used only
+            # when the exact path is absent and exactly one contained match exists.
+            exact = candidate if candidate.is_absolute() else root / candidate
+            try:
+                resolved = exact.resolve(strict=True)
+                if resolved != root and root in resolved.parents and resolved.is_file():
+                    return "READ", resolved.read_bytes()
+            except (OSError, RuntimeError):
+                pass
+
             if candidate.name:
-                matches = list(path.rglob(candidate.name))
-                if len(matches) == 1:
-                    choices.append(matches[0])
-                elif len(matches) > 1:
-                    return "AMBIGUOUS_PATH", None
-            for choice in choices:
-                try:
-                    resolved = choice.resolve(strict=True)
-                    if resolved == root or root not in resolved.parents:
+                matches = []
+                for match in path.rglob(candidate.name):
+                    try:
+                        resolved = match.resolve(strict=True)
+                        if resolved != root and root in resolved.parents and resolved.is_file():
+                            matches.append(resolved)
+                    except (OSError, RuntimeError):
                         continue
-                    if resolved.is_file():
-                        return "READ", resolved.read_bytes()
-                except (OSError, RuntimeError):
-                    continue
+                if len(matches) == 1:
+                    return "READ", matches[0].read_bytes()
+                if len(matches) > 1:
+                    return "AMBIGUOUS_PATH", None
             return "MISSING_FILE", None
 
     elif zipfile.is_zipfile(path):
@@ -90,8 +91,33 @@ def _read_metadata(source):
             def read_body(saved_path):
                 if not isinstance(saved_path, str) or not saved_path.strip():
                     return "MISSING_PATH", None
-                basename = PurePosixPath(saved_path.replace("\\", "/")).name
-                matches = [n for n in names if PurePosixPath(n).name == basename and not n.endswith("/")]
+                normalized = saved_path.replace("\\", "/")
+                # Host-absolute collector paths are resolved by unique basename.
+                # Relative archive paths must be safe and are checked exactly first.
+                is_host_absolute = (
+                    PurePosixPath(normalized).is_absolute()
+                    or (len(normalized) >= 3 and normalized[1:3] == ":/")
+                )
+                if not is_host_absolute:
+                    exact = normalized
+                    while exact.startswith("./"):
+                        exact = exact[2:]
+                    parts = PurePosixPath(exact).parts
+                    if ".." in parts:
+                        return "MISSING_FILE", None
+                    if exact in names and exact and not exact.endswith("/"):
+                        try:
+                            return "READ", archive.read(exact)
+                        except Exception:
+                            return "READ_ERROR", None
+
+                basename = PurePosixPath(normalized).name
+                if not basename:
+                    return "MISSING_FILE", None
+                matches = [
+                    n for n in names
+                    if PurePosixPath(n).name == basename and not n.endswith("/")
+                ]
                 if len(matches) == 0:
                     return "MISSING_FILE", None
                 if len(matches) > 1:
@@ -123,6 +149,11 @@ def _select_metadata(candidates):
             valid.append((stamp, item))
     if not valid:
         return None, {"selection_status": "NO_VALID_CAPTURE_TIMESTAMP", "invalid_timestamp_files": invalid}
+    if invalid:
+        return None, {
+            "selection_status": "UNRESOLVED_METADATA_TIMESTAMP",
+            "invalid_timestamp_files": sorted(invalid),
+        }
     valid.sort(key=lambda pair: (pair[0], pair[1]["name"]))
     latest_stamp = valid[-1][0]
     tied = [item["name"] for stamp, item in valid if stamp == latest_stamp]
@@ -241,6 +272,22 @@ def audit(source):
                 if not isinstance(request, dict):
                     malformed_request_count += 1
                     continue
+
+                request_url = request.get("url")
+                has_identity = isinstance(request_url, str) and bool(request_url.strip())
+                diagnostic_fields = (
+                    "http_status", "body_capture_status", "loading_finished",
+                    "loading_failure", "network_verdict",
+                )
+                has_diagnostic = any(
+                    request.get(field) is not None
+                    and request.get(field) != ""
+                    for field in diagnostic_fields
+                )
+                if not has_identity or not has_diagnostic:
+                    malformed_request_count += 1
+                    continue
+
                 item = {k: request.get(k) for k in (
                     "url", "method", "http_status", "status_text", "mime_type", "protocol",
                     "remote_ip_address", "encoded_data_length", "loading_finished", "loading_failure",
