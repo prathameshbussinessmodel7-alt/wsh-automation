@@ -11,7 +11,7 @@ import zipfile
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 
-VERSION = "WSH_R7.5.3.2"
+VERSION = "WSH_R7.5.3.3"
 MARKETS = {
     "ccil_money_market": "Money Market",
     "ccil_gsec": "Gsec",
@@ -182,9 +182,33 @@ def audit(source):
                 continue
             meta = selected["meta"]
             table = meta.get("table_diagnostic", {}) if isinstance(meta, dict) else {}
-            network = table.get("network_response_diagnostics") if isinstance(table, dict) else None
+            if not isinstance(table, dict):
+                results[key.upper()] = {
+                    "market": market, "metadata_file": selected["name"],
+                    "status": "MALFORMED_TABLE_DIAGNOSTIC", **selection,
+                }
+                continue
+
+            network = table.get("network_response_diagnostics")
             if network is None:
-                resources = (table.get("page_state_diagnostics") or {}).get("performance_resources") or []
+                page_state = table.get("page_state_diagnostics")
+                if page_state is not None and not isinstance(page_state, dict):
+                    results[key.upper()] = {
+                        "market": market, "metadata_file": selected["name"],
+                        "status": "MALFORMED_PAGE_STATE_DIAGNOSTICS", **selection,
+                    }
+                    continue
+
+                resources = page_state.get("performance_resources", []) if isinstance(page_state, dict) else []
+                if resources is None:
+                    resources = []
+                if not isinstance(resources, list):
+                    results[key.upper()] = {
+                        "market": market, "metadata_file": selected["name"],
+                        "status": "MALFORMED_PERFORMANCE_RESOURCES", **selection,
+                    }
+                    continue
+
                 results[key.upper()] = {
                     "market": market, "metadata_file": selected["name"],
                     "status": "LEGACY_NO_HTTP_RESPONSE_CAPTURE",
@@ -192,9 +216,31 @@ def audit(source):
                     "http_status": None, "response_body_status": "NOT_CAPTURED", **selection,
                 }
                 continue
-            requests = network.get("requests", []) if isinstance(network, dict) else []
+
+            if not isinstance(network, dict):
+                results[key.upper()] = {
+                    "market": market, "metadata_file": selected["name"],
+                    "status": "MALFORMED_NETWORK_RESPONSE_DIAGNOSTICS", **selection,
+                }
+                continue
+
+            requests_value = network.get("requests", [])
+            if not isinstance(requests_value, list):
+                results[key.upper()] = {
+                    "market": market, "metadata_file": selected["name"],
+                    "status": "MALFORMED_REQUESTS_COLLECTION",
+                    "request_count": network.get("request_count"),
+                    "malformed_request_entry_count": None,
+                    "requests": [], **selection,
+                }
+                continue
+
             audited_requests = []
-            for request in requests:
+            malformed_request_count = 0
+            for request in requests_value:
+                if not isinstance(request, dict):
+                    malformed_request_count += 1
+                    continue
                 item = {k: request.get(k) for k in (
                     "url", "method", "http_status", "status_text", "mime_type", "protocol",
                     "remote_ip_address", "encoded_data_length", "loading_finished", "loading_failure",
@@ -202,11 +248,17 @@ def audit(source):
                     "body_saved_path", "body_saved_length_bytes", "body_capture_error")}
                 item.update(_verify_body(request, read_body))
                 audited_requests.append(item)
+
             results[key.upper()] = {
                 "market": market, "metadata_file": selected["name"],
-                "status": "NETWORK_EVIDENCE_CAPTURED" if requests else "NO_MATCHING_REQUEST_OBSERVED",
-                "request_count": network.get("request_count", len(requests)),
+                "status": (
+                    "NETWORK_EVIDENCE_CAPTURED" if audited_requests
+                    else "MALFORMED_REQUEST_ENTRIES" if malformed_request_count
+                    else "NO_MATCHING_REQUEST_OBSERVED"
+                ),
+                "request_count": network.get("request_count", len(requests_value)),
                 "malformed_event_count": network.get("malformed_event_count", "NOT_RECORDED"),
+                "malformed_request_entry_count": malformed_request_count,
                 "requests": audited_requests,
                 "log_capture_error": network.get("log_capture_error"), **selection,
             }

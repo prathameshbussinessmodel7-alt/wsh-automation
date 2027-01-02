@@ -124,5 +124,108 @@ class IntegrityAuditTests(unittest.TestCase):
             self.assertEqual(len(opened), 1)
             self.assertIsNone(opened[0].fp)
 
+
+    def test_malformed_table_diagnostic_does_not_abort_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            payload = {
+                "captured_at": "2026-11-11T10:00:00+00:00",
+                "table_diagnostic": ["invalid"]
+            }
+            (root / "ccil_gsec_1.meta.json").write_text(json.dumps(payload), encoding="utf-8")
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]
+            self.assertEqual(result["status"], "MALFORMED_TABLE_DIAGNOSTIC")
+
+    def test_malformed_page_state_diagnostic_does_not_abort_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            payload = {
+                "captured_at": "2026-11-11T10:00:00+00:00",
+                "table_diagnostic": {"page_state_diagnostics": ["invalid"]}
+            }
+            (root / "ccil_gsec_1.meta.json").write_text(json.dumps(payload), encoding="utf-8")
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]
+            self.assertEqual(result["status"], "MALFORMED_PAGE_STATE_DIAGNOSTICS")
+
+    def test_malformed_network_diagnostic_does_not_abort_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            payload = {
+                "captured_at": "2026-11-11T10:00:00+00:00",
+                "table_diagnostic": {"network_response_diagnostics": ["invalid"]}
+            }
+            (root / "ccil_gsec_1.meta.json").write_text(json.dumps(payload), encoding="utf-8")
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]
+            self.assertEqual(result["status"], "MALFORMED_NETWORK_RESPONSE_DIAGNOSTICS")
+
+    def test_malformed_requests_collection_does_not_abort_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            payload = {
+                "captured_at": "2026-11-11T10:00:00+00:00",
+                "table_diagnostic": {
+                    "network_response_diagnostics": {"requests": {"invalid": "collection"}}
+                }
+            }
+            (root / "ccil_gsec_1.meta.json").write_text(json.dumps(payload), encoding="utf-8")
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]
+            self.assertEqual(result["status"], "MALFORMED_REQUESTS_COLLECTION")
+            self.assertEqual(result["requests"], [])
+
+    def test_malformed_request_entries_are_counted_and_valid_entries_continue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            body = b"valid-response"
+            (root / "gsec.response.raw").write_bytes(body)
+            write_meta(
+                root, "ccil_gsec_1.meta.json",
+                "2026-11-11T10:00:00+00:00",
+                "gsec.response.raw", body
+            )
+            meta_path = root / "ccil_gsec_1.meta.json"
+            payload = json.loads(meta_path.read_text(encoding="utf-8"))
+            requests = payload["table_diagnostic"]["network_response_diagnostics"]["requests"]
+            requests.insert(0, None)
+            meta_path.write_text(json.dumps(payload), encoding="utf-8")
+
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]
+            self.assertEqual(result["status"], "NETWORK_EVIDENCE_CAPTURED")
+            self.assertEqual(result["malformed_request_entry_count"], 1)
+            self.assertEqual(len(result["requests"]), 1)
+            self.assertEqual(result["requests"][0]["body_integrity_status"], "PASS")
+
+    def test_all_malformed_request_entries_get_malformed_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            payload = {
+                "captured_at": "2026-11-11T10:00:00+00:00",
+                "table_diagnostic": {
+                    "network_response_diagnostics": {
+                        "request_count": 2,
+                        "requests": [None, "invalid"]
+                    }
+                }
+            }
+            (root / "ccil_gsec_1.meta.json").write_text(json.dumps(payload), encoding="utf-8")
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]
+            self.assertEqual(result["status"], "MALFORMED_REQUEST_ENTRIES")
+            self.assertEqual(result["malformed_request_entry_count"], 2)
+            self.assertEqual(result["requests"], [])
+
+    def test_malformed_performance_resources_get_explicit_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            payload = {
+                "captured_at": "2026-11-11T10:00:00+00:00",
+                "table_diagnostic": {
+                    "page_state_diagnostics": {
+                        "performance_resources": {"invalid": "collection"}
+                    }
+                }
+            }
+            (root / "ccil_gsec_1.meta.json").write_text(json.dumps(payload), encoding="utf-8")
+            result = audit_module.audit(root)["results"]["CCIL_GSEC"]
+            self.assertEqual(result["status"], "MALFORMED_PERFORMANCE_RESOURCES")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
