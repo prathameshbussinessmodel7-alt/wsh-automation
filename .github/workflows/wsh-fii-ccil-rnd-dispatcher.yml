@@ -56,7 +56,7 @@ jobs:
         if: always()
         run: python -m unittest -v test_wsh_r7_5_3.py
 
-      - name: Run R7.5.3.2 integrity tests (offline fixtures)
+      - name: Run R7.5.3.3 integrity robustness tests (offline fixtures)
         if: always()
         run: python -m unittest -v test_wsh_r7_5_3_integrity.py
 
